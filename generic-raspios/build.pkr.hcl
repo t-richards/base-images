@@ -15,6 +15,7 @@ data "http" "github-keys" {
 }
 
 # Packages we don't need for a generic headless server.
+# See also: https://github.com/RPi-Distro/pi-gen
 variable "remove_packages" {
   type = list(string)
   default = [
@@ -25,17 +26,24 @@ variable "remove_packages" {
     "build-essential",
     "cloud-init",
     "dpkg-dev",
+    "gcc-14-aarch64-linux-gnu",
+    "gdb",
     "iw",
-    "luajit",
+    "libbluetooth3",
     "libmtp-runtime",
+    "linux-headers-rpi-2712",
+    "linux-headers-rpi-v8",
+    "luajit",
     "man-db",
     "manpages-dev",
+    "manpages",
     "mkvtoolnix",
     "p7zip-full",
     "polkitd",
     "python3-gpiozero",
     "python3-rich",
     "python3-venv",
+    "rpi-connect-lite",
     "rpicam-apps-lite",
     "udisks2",
     "v4l-utils",
@@ -63,6 +71,16 @@ build {
   sources = [
     "source.arm-image.raspios"
   ]
+
+  # don't pull in recommended or suggested packages.
+  # https://manpages.debian.org/trixie/apt/apt.conf.5.en.html
+  provisioner "file" {
+    content     = <<-EOT
+      APT::Install-Recommends "false";
+      APT::Install-Suggests "false";
+    EOT
+    destination = "/etc/apt/apt.conf.d/99no-recommends"
+  }
 
   # remove unnecessary packages.
   provisioner "shell" {
