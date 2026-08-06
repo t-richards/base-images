@@ -24,12 +24,16 @@ variable "remove_packages" {
     "bluez-firmware",
     "bluez",
     "build-essential",
+    "cifs-utils",
     "cloud-init",
+    "dnsmasq-base",
     "dpkg-dev",
     "gcc-14-aarch64-linux-gnu",
     "gdb",
     "iw",
     "libbluetooth3",
+    "libgpiod3",
+    "liblgpio1",
     "libmtp-runtime",
     "linux-headers-rpi-2712",
     "linux-headers-rpi-v8",
@@ -38,19 +42,31 @@ variable "remove_packages" {
     "manpages-dev",
     "manpages",
     "mkvtoolnix",
+    "ntfs-3g",
     "p7zip-full",
     "polkitd",
+    "ppp",
     "python3-gpiozero",
     "python3-rich",
+    "python3-smbus2",
+    "python3-spidev",
     "python3-venv",
     "rpi-connect-lite",
+    "rpi-keyboard-config",
+    "rpi-keyboard-fw-update",
+    "rpi-update",
+    "rpi-usb-gadget",
     "rpicam-apps-lite",
+    "shared-mime-info",
     "udisks2",
+    "usb-modeswitch",
+    "userconf-pi",
     "v4l-utils",
     "wireless-regdb",
     "wireless-tools",
     "wpasupplicant",
     "xauth",
+    "xdg-user-dirs",
   ]
 }
 
@@ -112,7 +128,7 @@ build {
   # https://forums.raspberrypi.com/viewtopic.php?t=339340
   provisioner "shell" {
     inline = [
-      "systemctl disable userconfig",
+      # "systemctl disable userconfig",
       "systemctl enable getty@tty1",
     ]
   }
