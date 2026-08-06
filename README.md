@@ -4,7 +4,7 @@ This repository contains Packer templates for building Tom's custom OS images.
 
 ## Requirements
 
- - Packer `>= 1.8.3`
+ - Packer `>= 1.16.0`
  - `qemu-user-static-binfmt` (for building ARM images on x86_64)
 
 ## Getting started
@@ -12,7 +12,7 @@ This repository contains Packer templates for building Tom's custom OS images.
 ```sh-session
 # Show usage
 $ ./script/build --help
-Usage: ./script/build [tailscale|adguard]
+Usage: ./script/build [adguard|generic|tailscale]
 
 # Example: Build tailscale image
 $ ./script/build tailscale
@@ -27,9 +27,10 @@ $ ./script/build tailscale
 
 ## Notes
 
- - `tailscale-raspios`: A Raspberry Pi OS Lite image with Tailscale pre-installed.
  - `adguard-raspios`: A Raspberry Pi OS Lite image with AdGuard Home pre-installed.
+ - `generic-raspios`: A plain Raspberry Pi OS Lite image with no additional services.
+ - `tailscale-raspios`: A Raspberry Pi OS Lite image with Tailscale pre-installed.
 
 ## License
 
-Copyright (c) 2025 Tom Richards. All rights reserved.
+Copyright (c) 2026 Tom Richards. All rights reserved.

@@ -1,7 +1,7 @@
 packer {
   required_plugins {
     arm-image = {
-      version = ">= 0.2.7"
+      version = "= 0.2.7"
 
       # NOTE: The source specified here omits the "packer-plugin-" prefix.
       # https://github.com/solo-io/packer-plugin-arm-image
@@ -18,8 +18,8 @@ data "http" "github-keys" {
 # https://www.raspberrypi.com/software/operating-systems/#raspberry-pi-os-64-bit
 # https://downloads.raspberrypi.com/raspios_lite_arm64/images/
 source "arm-image" "raspios" {
-  iso_url          = "https://downloads.raspberrypi.com/raspios_lite_arm64/images/raspios_lite_arm64-2025-05-13/2025-05-13-raspios-bookworm-arm64-lite.img.xz"
-  iso_checksum     = "sha256:62d025b9bc7ca0e1facfec74ae56ac13978b6745c58177f081d39fbb8041ed45"
+  iso_url          = "https://downloads.raspberrypi.com/raspios_lite_arm64/images/raspios_lite_arm64-2026-06-19/2026-06-18-raspios-trixie-arm64-lite.img.xz"
+  iso_checksum     = "sha256:acff736ca7945e3b305f07cda4abdb870910e12634991da69783611756e381b3"
   output_filename  = "tailscale-raspios.img"
   qemu_binary      = "/usr/bin/qemu-aarch64-static"
   disable_embedded = true
@@ -41,19 +41,19 @@ build {
   }
 
   # install tailscale.
-  # https://tailscale.com/kb/1174/install-debian-bookworm
+  # https://pkgs.tailscale.com/stable/#debian-trixie
   provisioner "shell" {
     inline = [
-      "apt-get install -y apt-transport-https",
-      "curl -fsSL https://pkgs.tailscale.com/stable/debian/bookworm.noarmor.gpg | sudo tee /usr/share/keyrings/tailscale-archive-keyring.gpg >/dev/null",
-      "curl -fsSL https://pkgs.tailscale.com/stable/debian/bookworm.tailscale-keyring.list | sudo tee /etc/apt/sources.list.d/tailscale.list",
+      "mkdir -p --mode=0755 /usr/share/keyrings",
+      "curl -fsSL https://pkgs.tailscale.com/stable/debian/trixie.noarmor.gpg | tee /usr/share/keyrings/tailscale-archive-keyring.gpg >/dev/null",
+      "curl -fsSL https://pkgs.tailscale.com/stable/debian/trixie.tailscale-keyring.list | tee /etc/apt/sources.list.d/tailscale.list",
       "apt-get update",
       "apt-get install -y tailscale",
     ]
   }
 
   # TODO(tom): Install prometheus-node-exporter?
-  # https://packages.debian.org/bookworm/prometheus-node-exporter
+  # https://packages.debian.org/trixie/prometheus-node-exporter
 
   # enable automatic upgrades.
   # https://wiki.debian.org/UnattendedUpgrades
@@ -61,6 +61,7 @@ build {
     inline = [
       "apt-get install -y unattended-upgrades",
       "echo unattended-upgrades unattended-upgrades/enable_auto_updates boolean true | debconf-set-selections",
+      # NOTE: load-bearing sudo. Do not attempt to replace this with /usr/sbin/dpkg-reconfigure.
       "sudo dpkg-reconfigure -f noninteractive unattended-upgrades",
     ]
   }
@@ -71,7 +72,7 @@ build {
     inline = [
       "echo 'net.ipv4.ip_forward = 1' | sudo tee -a /etc/sysctl.d/99-tailscale.conf",
       "echo 'net.ipv6.conf.all.forwarding = 1' | sudo tee -a /etc/sysctl.d/99-tailscale.conf",
-      "sudo sysctl -p /etc/sysctl.d/99-tailscale.conf",
+      "/usr/sbin/sysctl -p /etc/sysctl.d/99-tailscale.conf",
     ]
   }
 
@@ -84,10 +85,20 @@ build {
     ]
   }
 
+  # enable the default 'pi' user.
+  provisioner "shell" {
+    inline = [
+      "/usr/sbin/usermod -s /bin/bash pi",
+      "echo 'pi ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/010_pi-nopasswd",
+      "chmod 0440 /etc/sudoers.d/010_pi-nopasswd",
+      "rm -f /etc/ssh/sshd_config.d/rename_user.conf",
+    ]
+  }
+
   # enable ssh.
   provisioner "shell" {
     inline = [
-      "mkdir /home/pi/.ssh",
+      "install -d -o pi -g pi -m 0700 /home/pi/.ssh",
       "touch /boot/ssh"
     ]
   }

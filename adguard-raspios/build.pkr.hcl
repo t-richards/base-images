@@ -1,7 +1,7 @@
 packer {
   required_plugins {
     arm-image = {
-      version = ">= 0.2.7"
+      version = "= 0.2.7"
 
       # NOTE: The source specified here omits the "packer-plugin-" prefix.
       # https://github.com/solo-io/packer-plugin-arm-image
@@ -18,8 +18,8 @@ data "http" "github-keys" {
 # https://www.raspberrypi.com/software/operating-systems/#raspberry-pi-os-64-bit
 # https://downloads.raspberrypi.com/raspios_lite_arm64/images/
 source "arm-image" "raspios" {
-  iso_url          = "https://downloads.raspberrypi.com/raspios_lite_arm64/images/raspios_lite_arm64-2025-05-13/2025-05-13-raspios-bookworm-arm64-lite.img.xz"
-  iso_checksum     = "sha256:62d025b9bc7ca0e1facfec74ae56ac13978b6745c58177f081d39fbb8041ed45"
+  iso_url          = "https://downloads.raspberrypi.com/raspios_lite_arm64/images/raspios_lite_arm64-2026-06-19/2026-06-18-raspios-trixie-arm64-lite.img.xz"
+  iso_checksum     = "sha256:acff736ca7945e3b305f07cda4abdb870910e12634991da69783611756e381b3"
   output_filename  = "adguard-raspios.img"
   qemu_binary      = "/usr/bin/qemu-aarch64-static"
   disable_embedded = true
@@ -67,10 +67,20 @@ build {
     ]
   }
 
+  # enable the default 'pi' user.
+  provisioner "shell" {
+    inline = [
+      "/usr/sbin/usermod -s /bin/bash pi",
+      "echo 'pi ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/010_pi-nopasswd",
+      "chmod 0440 /etc/sudoers.d/010_pi-nopasswd",
+      "rm -f /etc/ssh/sshd_config.d/rename_user.conf",
+    ]
+  }
+
   # enable ssh.
   provisioner "shell" {
     inline = [
-      "mkdir /home/pi/.ssh",
+      "install -d -o pi -g pi -m 0700 /home/pi/.ssh",
       "touch /boot/ssh"
     ]
   }

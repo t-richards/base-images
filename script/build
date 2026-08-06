@@ -2,21 +2,32 @@
 
 set -euo pipefail
 
-arg="${1:-tailscale}"
+arg="${1:-}"
+
+usage() {
+    echo "Usage: $0 [adguard|generic|tailscale]"
+}
 
 case "$arg" in
-    tailscale)
-        dir="tailscale-raspios"
-        ;;
     adguard)
         dir="adguard-raspios"
         ;;
+    generic)
+        dir="generic-raspios"
+        ;;
+    tailscale)
+        dir="tailscale-raspios"
+        ;;
+    -h | --help)
+        usage
+        exit 0
+        ;;
     *)
-        echo "Usage: $0 [tailscale|adguard]"
+        usage >&2
         exit 1
         ;;
 esac
 
 cd "$dir"
 packer init .
-PACKER_CONFIG_DIR=$HOME sudo -E packer build .
+sudo PACKER_PLUGIN_PATH="$HOME/.config/packer/plugins" packer build .
