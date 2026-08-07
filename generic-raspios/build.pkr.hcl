@@ -33,7 +33,6 @@ variable "remove_packages" {
     "gcc-14-aarch64-linux-gnu",
     "gdb",
     "iw",
-    "libbluetooth3",
     "libgpg-error0",
     "libgpiod3",
     "liblgpio1",
