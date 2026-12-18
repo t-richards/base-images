@@ -79,8 +79,8 @@ variable "remove_packages" {
 # https://www.raspberrypi.com/software/operating-systems/#raspberry-pi-os-64-bit
 # https://downloads.raspberrypi.com/raspios_lite_arm64/images/
 source "arm-image" "raspios" {
-  iso_url          = "https://downloads.raspberrypi.com/raspios_lite_arm64/images/raspios_lite_arm64-2026-06-19/2026-06-18-raspios-trixie-arm64-lite.img.xz"
-  iso_checksum     = "sha256:acff736ca7945e3b305f07cda4abdb870910e12634991da69783611756e381b3"
+  iso_url          = "https://downloads.raspberrypi.com/raspios_lite_arm64/images/raspios_lite_arm64-2026-12-16/2026-12-16-raspios-trixie-arm64-lite.img.xz"
+  iso_checksum     = "sha256:2e140981dbf6fd89b1eaae434229b35cd263a25347a95d7bd87021fcf7da970f"
   output_filename  = "generic-raspios.img"
   qemu_binary      = "/usr/bin/qemu-aarch64-static"
   disable_embedded = true
